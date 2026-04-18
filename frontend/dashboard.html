@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - BPO Management System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-building"></i>
+                    <span class="logo-text">BPO System</span>
+                </div>
+                <button class="toggle-btn" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-th-large"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-section="attendance">
+                    <i class="fas fa-calendar-check"></i>
+                    <span>Attendance</span>
+                </a>
+                <a href="#" class="nav-item" data-section="shifts">
+                    <i class="fas fa-clock"></i>
+                    <span>Shift Management</span>
+                </a>
+                <a href="#" class="nav-item" data-section="leave">
+                    <i class="fas fa-umbrella-beach"></i>
+                    <span>Leave Management</span>
+                </a>
+                <a href="#" class="nav-item" data-section="tasks">
+                    <i class="fas fa-tasks"></i>
+                    <span>Task Management</span>
+                </a>
+                <a href="#" class="nav-item" data-section="reports">
+                    <i class="fas fa-chart-bar"></i>
+                    <span>Reports</span>
+                </a>
+                <a href="#" class="nav-item" data-section="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <a href="#" class="nav-item" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </aside>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <p class="breadcrumb">Home / Dashboard</p>
+                </div>
+                <div class="header-right">
+                    <div class="date-display">
+                        <i class="fas fa-calendar-alt"></i>
+                        <span id="currentDate"></span>
+                    </div>
+                    <div class="notification-icon">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge" id="notificationBadge">0</span>
+                    </div>
+                    <div class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name=Admin+User&background=4A90E2&color=fff" alt="Profile">
+                        <div class="user-info">
+                            <span class="user-name" id="userName">Admin User</span>
+                            <span class="user-role" id="userRole">HR Manager</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            
+            <!-- Dashboard Content -->
+            <div class="content-area" id="dashboardSection">
+                <!-- Summary Cards -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-3">
+                        <div class="stat-card card-blue">
+                            <div class="card-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3 id="totalEmployees">0</h3>
+                                <p>Total Employees</p>
+                                <span class="badge-change positive">+5 this month</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card card-green">
+                            <div class="card-icon">
+                                <i class="fas fa-user-check"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3 id="presentToday">0</h3>
+                                <p>Present Today</p>
+                                <span class="badge-change positive">95% attendance</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card card-orange">
+                            <div class="card-icon">
+                                <i class="fas fa-umbrella-beach"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3 id="onLeave">0</h3>
+                                <p>On Leave</p>
+                                <span class="badge-change">3 pending</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="stat-card card-purple">
+                            <div class="card-icon">
+                                <i class="fas fa-clipboard-list"></i>
+                            </div>
+                            <div class="card-content">
+                                <h3 id="activeTasks">0</h3>
+                                <p>Active Tasks</p>
+                                <span class="badge-change">12 completed</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Charts Section -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-8">
+                        <div class="chart-card">
+                            <div class="card-header">
+                                <h4><i class="fas fa-chart-line"></i> Attendance Overview</h4>
+                                <select class="form-select-sm">
+                                    <option>Last 7 Days</option>
+                                    <option>Last 30 Days</option>
+                                    <option>This Month</option>
+                                </select>
+                            </div>
+                            <div class="chart-body">
+                                <canvas id="attendanceChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="chart-card">
+                            <div class="card-header">
+                                <h4><i class="fas fa-user-clock"></i> Shift Distribution</h4>
+                            </div>
+                            <div class="shift-stats">
+                                <div class="shift-item">
+                                    <div class="shift-info">
+                                        <span class="shift-name">🌅 Morning Shift</span>
+                                        <span class="shift-count">45 employees</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-info" style="width: 45%"></div>
+                                    </div>
+                                </div>
+                                <div class="shift-item">
+                                    <div class="shift-info">
+                                        <span class="shift-name">☀️ Day Shift</span>
+                                        <span class="shift-count">60 employees</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-warning" style="width: 60%"></div>
+                                    </div>
+                                </div>
+                                <div class="shift-item">
+                                    <div class="shift-info">
+                                        <span class="shift-name">🌙 Night Shift</span>
+                                        <span class="shift-count">35 employees</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-primary" style="width: 35%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Recent Activity -->
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="activity-card">
+                            <div class="card-header">
+                                <h4><i class="fas fa-history"></i> Recent Activity</h4>
+                            </div>
+                            <div class="activity-feed" id="activityFeed">
+                                <!-- Activity items will be added dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="activity-card">
+                            <div class="card-header">
+                                <h4><i class="fas fa-exclamation-circle"></i> Pending Actions</h4>
+                            </div>
+                            <div class="pending-actions">
+                                <div class="action-item">
+                                    <div class="action-icon pending">
+                                        <i class="fas fa-file-alt"></i>
+                                    </div>
+                                    <div class="action-content">
+                                        <h5>Leave Requests</h5>
+                                        <p>3 requests awaiting approval</p>
+                                    </div>
+                                    <button class="btn-action">Review</button>
+                                </div>
+                                <div class="action-item">
+                                    <div class="action-icon urgent">
+                                        <i class="fas fa-tasks"></i>
+                                    </div>
+                                    <div class="action-content">
+                                        <h5>Task Assignments</h5>
+                                        <p>5 tasks need assignment</p>
+                                    </div>
+                                    <button class="btn-action">Assign</button>
+                                </div>
+                                <div class="action-item">
+                                    <div class="action-icon info">
+                                        <i class="fas fa-chart-pie"></i>
+                                    </div>
+                                    <div class="action-content">
+                                        <h5>Monthly Reports</h5>
+                                        <p>Generate attendance report</p>
+                                    </div>
+                                    <button class="btn-action">Generate</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Attendance Section (Hidden by default) -->
+            <div class="content-area" id="attendanceSection" style="display: none;">
+                <div class="attendance-container">
+                    <div class="clock-in-card">
+                        <h4><i class="fas fa-clock"></i> Clock In/Out</h4>
+                        <div class="clock-display">
+                            <div class="current-time" id="currentTime">00:00:00</div>
+                            <button class="btn-clock-in" id="clockBtn">
+                                <i class="fas fa-sign-in-alt"></i> Clock In
+                            </button>
+                        </div>
+                        <div class="today-status">
+                            <p>Status: <span class="status-badge" id="attendanceStatus">Not Clocked In</span></p>
+                            <p>Clock In Time: <span id="clockInTime">--:--</span></p>
+                            <p>Working Hours: <span id="workingHours">0h 0m</span></p>
+                        </div>
+                    </div>
+                    
+                    <div class="attendance-table-card mt-4">
+                        <h4><i class="fas fa-calendar-check"></i> Attendance History</h4>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Clock In</th>
+                                    <th>Clock Out</th>
+                                    <th>Hours</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceHistory">
+                                <!-- Attendance records will be added here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Leave Management Section -->
+            <div class="content-area" id="leaveSection" style="display: none;">
+                <div class="leave-container">
+                    <button class="btn-primary mb-3" onclick="showLeaveModal()">
+                        <i class="fas fa-plus"></i> Request Leave
+                    </button>
+                    
+                    <div class="leave-summary">
+                        <div class="leave-stat">
+                            <h5>Total Leave Balance</h5>
+                            <p class="stat-value" id="leaveTotal">0 days</p>
+                        </div>
+                        <div class="leave-stat">
+                            <h5>Used</h5>
+                            <p class="stat-value" id="leaveUsed">0 days</p>
+                        </div>
+                        <div class="leave-stat">
+                            <h5>Remaining</h5>
+                            <p class="stat-value" id="leaveRemaining">0 days</p>
+                        </div>
+                    </div>
+                    
+                    <div class="leave-table-card mt-4">
+                        <h4><i class="fas fa-list"></i> Leave Requests</h4>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Type</th>
+                                    <th>From</th>
+                                    <th>To</th>
+                                    <th>Days</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="leaveHistory">
+                                <!-- Leave records will be added here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Task Management Section -->
+            <div class="content-area" id="tasksSection" style="display: none;">
+                <div class="tasks-container">
+                    <button class="btn-primary mb-3" onclick="showTaskModal()">
+                        <i class="fas fa-plus"></i> Create Task
+                    </button>
+                    
+                    <div class="tasks-board">
+                        <div class="task-column">
+                            <h5><i class="fas fa-circle text-secondary"></i> To Do</h5>
+                            <div class="task-list" id="todoTasks"></div>
+                        </div>
+                        <div class="task-column">
+                            <h5><i class="fas fa-circle text-warning"></i> In Progress</h5>
+                            <div class="task-list" id="inProgressTasks"></div>
+                        </div>
+                        <div class="task-column">
+                            <h5><i class="fas fa-circle text-success"></i> Completed</h5>
+                            <div class="task-list" id="completedTasks"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Shift Management Section -->
+            <div class="content-area" id="shiftsSection" style="display: none;">
+                <div class="shifts-container">
+                    <!-- Shift Management Header -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-12">
+                            <div class="shift-header-card">
+                                <div class="shift-header-content">
+                                    <h3>🌍 Smart Shift & Fatigue Management</h3>
+                                    <p>Intelligent shift scheduling considering employee health and workload</p>
+                                </div>
+                                <button class="btn-primary" onclick="showShiftAssignModal()" id="assignShiftBtn">
+                                    <i class="fas fa-calendar-plus"></i> Assign Shift
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Fatigue Alerts -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-12">
+                            <div class="fatigue-alerts-card">
+                                <h4><i class="fas fa-exclamation-triangle"></i> Fatigue Risk Alerts</h4>
+                                <div id="fatigueAlerts" class="fatigue-alerts-list">
+                                    <!-- Alerts will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Shift Statistics -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-3">
+                            <div class="shift-stat-card morning">
+                                <div class="shift-icon">🌅</div>
+                                <div class="shift-content">
+                                    <h3 id="morningShiftCount">0</h3>
+                                    <p>Morning Shift</p>
+                                    <small>6:00 AM - 2:00 PM</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="shift-stat-card day">
+                                <div class="shift-icon">☀️</div>
+                                <div class="shift-content">
+                                    <h3 id="dayShiftCount">0</h3>
+                                    <p>Day Shift</p>
+                                    <small>2:00 PM - 10:00 PM</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="shift-stat-card night">
+                                <div class="shift-icon">🌙</div>
+                                <div class="shift-content">
+                                    <h3 id="nightShiftCount">0</h3>
+                                    <p>Night Shift</p>
+                                    <small>10:00 PM - 6:00 AM</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="shift-stat-card high-risk">
+                                <div class="shift-icon">⚠️</div>
+                                <div class="shift-content">
+                                    <h3 id="highRiskCount">0</h3>
+                                    <p>High Risk</p>
+                                    <small>Fatigue Alert</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Weekly Shift Schedule -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-12">
+                            <div class="shift-schedule-card">
+                                <div class="schedule-header">
+                                    <h4><i class="fas fa-calendar-week"></i> Weekly Shift Schedule</h4>
+                                    <div class="schedule-controls">
+                                        <button class="btn-secondary btn-sm" onclick="previousWeek()">
+                                            <i class="fas fa-chevron-left"></i> Previous
+                                        </button>
+                                        <span id="currentWeek" class="current-week">Week of Apr 8, 2026</span>
+                                        <button class="btn-secondary btn-sm" onclick="nextWeek()">
+                                            Next <i class="fas fa-chevron-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                                <div class="shift-schedule-grid" id="shiftScheduleGrid">
+                                    <!-- Schedule grid will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Employee Workload Table -->
+                    <div class="row g-4">
+                        <div class="col-md-12">
+                            <div class="workload-table-card">
+                                <h4><i class="fas fa-users"></i> Employee Workload Overview</h4>
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Employee</th>
+                                            <th>Current Shift</th>
+                                            <th>Weekly Hours</th>
+                                            <th>Consecutive Shifts</th>
+                                            <th>Last Rest Day</th>
+                                            <th>Fatigue Score</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="workloadTableBody">
+                                        <!-- Workload data will be populated here -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports Section -->
+            <div class="content-area" id="reportsSection" style="display: none;">
+                <div class="leave-container">
+                    <button class="btn-primary mb-3" onclick="showReportModal()" id="createReportBtn">
+                        <i class="fas fa-plus"></i> Create Report
+                    </button>
+
+                    <div class="leave-table-card mt-4">
+                        <h4><i class="fas fa-file-alt"></i> Reports</h4>
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Title</th>
+                                    <th>Description</th>
+                                    <th>Date</th>
+                                    <th>Created By</th>
+                                </tr>
+                            </thead>
+                            <tbody id="reportsTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Task Creation Modal -->
+    <div class="modal-overlay" id="taskModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3><i class="fas fa-tasks"></i> Create New Task</h3>
+                <button class="modal-close" onclick="closeTaskModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="taskForm" class="modal-body">
+                <div class="form-group">
+                    <label for="taskTitle">
+                        <i class="fas fa-heading"></i> Task Title *
+                    </label>
+                    <input type="text" class="form-control" id="taskTitle" placeholder="Enter task title" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="taskDescription">
+                        <i class="fas fa-align-left"></i> Description
+                    </label>
+                    <textarea class="form-control" id="taskDescription" rows="4" placeholder="Enter task description"></textarea>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="taskAssignedTo">
+                                <i class="fas fa-user"></i> Assign To
+                            </label>
+                            <select class="form-control" id="taskAssignedTo">
+                                <option value="">Select Employee...</option>
+                                <!-- Will be populated dynamically -->
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="taskPriority">
+                                <i class="fas fa-flag"></i> Priority
+                            </label>
+                            <select class="form-control" id="taskPriority" required>
+                                <option value="low">🟢 Low</option>
+                                <option value="medium" selected>🟡 Medium</option>
+                                <option value="high">🔴 High</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="taskDueDate">
+                        <i class="fas fa-calendar"></i> Due Date
+                    </label>
+                    <input type="date" class="form-control" id="taskDueDate">
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeTaskModal()">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-check"></i> Create Task
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Report Creation Modal -->
+    <div class="modal-overlay" id="reportModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-alt"></i> Create Report</h3>
+                <button class="modal-close" onclick="closeReportModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="reportForm" class="modal-body">
+                <div class="form-group">
+                    <label for="reportTitle"><i class="fas fa-heading"></i> Report Title *</label>
+                    <input type="text" class="form-control" id="reportTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="reportDescription"><i class="fas fa-align-left"></i> Description</label>
+                    <textarea class="form-control" id="reportDescription" rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="reportDate"><i class="fas fa-calendar-day"></i> Report Date</label>
+                    <input type="date" class="form-control" id="reportDate">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeReportModal()">Cancel</button>
+                    <button type="submit" class="btn-primary"><i class="fas fa-check"></i> Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Leave Request Modal -->
+    <div class="modal-overlay" id="leaveModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3><i class="fas fa-umbrella-beach"></i> Request Leave</h3>
+                <button class="modal-close" onclick="closeLeaveModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="leaveForm" class="modal-body">
+                <div class="form-group">
+                    <label for="leaveType">
+                        <i class="fas fa-tag"></i> Leave Type *
+                    </label>
+                    <select class="form-control" id="leaveType" required>
+                        <option value="">Select type...</option>
+                        <option value="casual">Casual Leave</option>
+                        <option value="sick">Sick Leave</option>
+                        <option value="annual">Annual Leave</option>
+                        <option value="unpaid">Unpaid Leave</option>
+                    </select>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="leaveStartDate">
+                                <i class="fas fa-calendar-day"></i> Start Date *
+                            </label>
+                            <input type="date" class="form-control" id="leaveStartDate" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="leaveEndDate">
+                                <i class="fas fa-calendar-day"></i> End Date *
+                            </label>
+                            <input type="date" class="form-control" id="leaveEndDate" required>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="leaveReason">
+                        <i class="fas fa-comment"></i> Reason *
+                    </label>
+                    <textarea class="form-control" id="leaveReason" rows="4" placeholder="Enter reason for leave" required></textarea>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeLeaveModal()">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-paper-plane"></i> Submit Request
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Shift Assignment Modal -->
+    <div class="modal-overlay" id="shiftModal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3><i class="fas fa-clock"></i> Assign Shift</h3>
+                <button class="modal-close" onclick="closeShiftModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="shiftForm" class="modal-body">
+                <div class="form-group">
+                    <label for="shiftEmployee">
+                        <i class="fas fa-user"></i> Select Employee *
+                    </label>
+                    <select class="form-control" id="shiftEmployee" required>
+                        <option value="">Choose employee...</option>
+                    </select>
+                    <div class="employee-info" id="employeeShiftInfo" style="display: none;">
+                        <!-- Employee current status will show here -->
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="shiftDate">
+                                <i class="fas fa-calendar"></i> Date *
+                            </label>
+                            <input type="date" class="form-control" id="shiftDate" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="shiftType">
+                                <i class="fas fa-clock"></i> Shift Type *
+                            </label>
+                            <select class="form-control" id="shiftType" required>
+                                <option value="">Select shift...</option>
+                                <option value="morning">🌅 Morning (6 AM - 2 PM)</option>
+                                <option value="day">☀️ Day (2 PM - 10 PM)</option>
+                                <option value="night">🌙 Night (10 PM - 6 AM)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="fatigue-warning" id="fatigueWarning" style="display: none;">
+                    <!-- Warning message will appear here -->
+                </div>
+                
+                <div class="form-group">
+                    <label for="shiftNotes">
+                        <i class="fas fa-sticky-note"></i> Notes (Optional)
+                    </label>
+                    <textarea class="form-control" id="shiftNotes" rows="3" placeholder="Add any notes about this shift assignment"></textarea>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeShiftModal()">
+                        Cancel
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-check"></i> Assign Shift
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/dashboard.js"></script>
+</body>
+</html>
